@@ -31,3 +31,14 @@ Licencja MIT (LICENSE) dotyczy wyłącznie własnego kodu instalatora. Nie obejm
 ## Suma kontrolna
 
 Plik SHA256.txt dokumentuje sumę kontrolną istniejącego instalatora v0.6. Sam plik EXE nie jest publikowany w tym repozytorium. Suma kontrolna nie jest podpisem cyfrowym ani dowodem bezpieczeństwa.
+
+## Weryfikacja odtwarzalnej kompilacji
+
+Nowa kompilacja **v0.6 REPRO** zachowuje ten sam pakiet językowy i interfejs. Dwie lokalne kompilacje oraz ponowna kompilacja z zasobów wyodrębnionych z EXE dały identyczny wynik.
+
+- [Instrukcja weryfikacji](VERIFY.md)
+- [SHA-256 nowego EXE](SHA256_REPRO.txt)
+- [Raport kompilacji](BUILD_REPORT_v0.6_REPRO.json)
+- [GitHub Actions — testy z neutralnymi danymi](https://github.com/xSpArtAx1999/SilverPalace-PL/actions)
+
+Stary SHA256.txt dotyczy poprzedniej binarki. Nowa binarka nie jest jeszcze załączona do Releases. CI nie publikuje zasobów gry i nie stanowi niezależnego audytu bezpieczeństwa.
