@@ -1,0 +1,16 @@
+# Zasoby lokalne (nie publikować bez odpowiednich praw)
+payload.pak
+artwork.webp
+background.bgra
+preview_background.png
+icon.png
+icon_resource.png
+app.ico
+*.syso
+*.exe
+*.pak
+*.bak
+*.log
+.env
+*.pem
+*.key
