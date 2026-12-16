@@ -1,0 +1,32 @@
+name: Installer reproducibility check
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Test and compare two independent Windows fixture builds
+        run: python3 build_verify.py --mode fixture --out verification
+      - name: Upload verification report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixture-verification-report
+          path: |
+            verification/BUILD_REPORT.json
+            verification/SHA256.txt
+          if-no-files-found: error
+          retention-days: 30
