@@ -2,7 +2,6 @@ package main
 
 import (
 	"crypto/sha256"
-	_ "embed"
 	"fmt"
 	"io"
 	"os"
@@ -10,30 +9,41 @@ import (
 	"strings"
 )
 
-//go:embed payload.pak
-var payload []byte
-
 const pakName = "pakchunk99999-PlMod-WindowsClient_99_P.pak"
 const current = "eb64826f648138731e2513bc377ffe32981b4f8b7cf118ca23272abd77086329"
 const old041 = "6ef64bae56940c3c862ead8d5844a09c9b07bb17fb771dd85ff301e11023fe24"
 const old051 = "1bf8aeeb08dce7ae959f5c394a21e37394b2d4212bb64d55d3b1cac50ece8290"
 const supported = "1.0.1.8"
 
-func known(s string) bool { return s == current || s == old041 || s == old051 }
-func label(s string) string {
-	switch s {
-	case "":
-		return "Brak spolszczenia"
-	case current:
-		return "v0.6 – aktualny pakiet"
-	case old041:
-		return "v0.4.1"
-	case old051:
-		return "v0.5.1"
-	default:
-		return "Nieznany plik – zablokowany"
-	}
+// packageSpec keeps the expected hashes separate from the package bytes.
+// Tests can supply synthetic packages without changing production hashes.
+type packageSpec struct {
+	data     []byte
+	hash     string
+	previous []string
 }
+
+func productionSpec() packageSpec {
+	return packageSpec{hash: current, previous: []string{old041, old051}}
+}
+
+func (p packageSpec) known(h string) bool {
+	if h == "" {
+		return false
+	}
+	if h == p.hash {
+		return true
+	}
+	for _, old := range p.previous {
+		if h == old {
+			return true
+		}
+	}
+	return false
+}
+
+func known(h string) bool { return productionSpec().known(h) }
+
 func hashBytes(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
 func hashFile(p string) (string, error) {
 	f, e := os.Open(p)
@@ -188,6 +198,16 @@ func backup(root, h string) error {
 	return os.Rename(tmp, p)
 }
 func install(input string, busy func() error) (string, error) {
+	spec := productionSpec()
+	data, err := loadPayload()
+	if err != nil {
+		return "", err
+	}
+	spec.data = data
+	return installPackage(input, busy, spec)
+}
+
+func installPackage(input string, busy func() error, spec packageSpec) (string, error) {
 	r, v, h, e := inspect(input)
 	if e != nil {
 		return "", e
@@ -201,13 +221,13 @@ func install(input string, busy func() error) (string, error) {
 	if e = conflicts(r); e != nil {
 		return "", e
 	}
-	if hashBytes(payload) != current {
-		return "", fmt.Errorf("Błędna suma kontrolna wbudowanego pakietu.")
+	if hashBytes(spec.data) != spec.hash {
+		return "", fmt.Errorf("Błędna suma kontrolna pakietu.")
 	}
-	if h == current {
+	if h == spec.hash {
 		return "Pakiet v0.6 jest już zainstalowany i zgodny z SHA-256.", nil
 	}
-	if h != "" && !known(h) {
+	if h != "" && !spec.known(h) {
 		return "", fmt.Errorf("Nieznany plik docelowy. Niczego nie nadpisano.")
 	}
 	if h != "" {
@@ -216,12 +236,12 @@ func install(input string, busy func() error) (string, error) {
 		}
 	}
 	p := dest(r)
-	tmp, e := writeTemp(filepath.Dir(p), payload)
+	tmp, e := writeTemp(filepath.Dir(p), spec.data)
 	if e != nil {
 		return "", e
 	}
 	defer os.Remove(tmp)
-	if hh, e := hashFile(tmp); e != nil || hh != current {
+	if hh, e := hashFile(tmp); e != nil || hh != spec.hash {
 		return "", fmt.Errorf("Weryfikacja pliku tymczasowego nieudana.")
 	}
 	if e = busy(); e != nil {
@@ -233,7 +253,7 @@ func install(input string, busy func() error) (string, error) {
 	if e = replaceFile(tmp, p, h != ""); e != nil {
 		return "", e
 	}
-	if hh, e := installed(r); e != nil || hh != current {
+	if hh, e := installed(r); e != nil || hh != spec.hash {
 		if h != "" {
 			bp, _ := backupPath(r, h)
 			b, be := os.ReadFile(bp)
@@ -250,6 +270,10 @@ func install(input string, busy func() error) (string, error) {
 	return "Zainstalowano i zweryfikowano pakiet v0.6. Wybierz English w grze.", nil
 }
 func uninstall(input string, busy func() error) (string, error) {
+	return uninstallPackage(input, busy, productionSpec())
+}
+
+func uninstallPackage(input string, busy func() error, spec packageSpec) (string, error) {
 	r, e := resolve(input)
 	if e != nil {
 		return "", e
@@ -264,7 +288,7 @@ func uninstall(input string, busy func() error) (string, error) {
 	if h == "" {
 		return "Nie ma zainstalowanego pakietu PL.", nil
 	}
-	if !known(h) {
+	if !spec.known(h) {
 		return "", fmt.Errorf("Nieznany plik. Niczego nie usunięto.")
 	}
 	if hh, e := installed(r); e != nil || hh != h {

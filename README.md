@@ -1,44 +1,35 @@
-# Silver Palace PL — instalator offline
+# Silver Palace PL
 
-Kod źródłowy uproszczonego, nieoficjalnego instalatora polskiej lokalizacji Native v0.6 dla Windows x64. Instalator nie zawiera systemu aktualizacji online. Wykrywa typowe katalogi gry, pozwala wybrać katalog ręcznie, sprawdza wersję klienta 1.0.1.8 i sumy kontrolne znanych pakietów, obsługuje instalację, kopie zapasowe poprzedniego pakietu PL i deinstalację. Nie jest powiązany z wydawcą gry.
+Nieoficjalny instalator offline polskiej lokalizacji Native v0.6 dla Windows x64 (klient gry 1.0.1.8).
 
-## Zakres repozytorium
+## Użycie
 
-Repozytorium obejmuje kod instalatora i testy, nie obejmuje tekstów, grafiki ani pakietów PAK gry. Plik EXE zawierający te zasoby nie jest tutaj dystrybuowany. Przed dystrybucją spolszczenia i grafiki należy uzyskać odpowiednie uprawnienia. Modyfikowanie klienta może naruszać regulamin gry.
+Zamknij grę i launcher, uruchom instalator, wybierz katalog gry i zainstaluj spolszczenie. W grze wybierz English. Deinstalator usuwa wyłącznie rozpoznany pakiet PL.
 
-## Budowanie lokalne
+## Kompilacja z publicznego kodu
 
-Wymagany Go 1.23 lub nowszy. W katalogu projektu umieść pozyskany zgodnie z prawem pakiet Native v0.6 jako `payload.pak` (SHA-256 `eb64826f648138731e2513bc377ffe32981b4f8b7cf118ca23272abd77086329`). Bez niego kompilacja nie jest możliwa. Kod pozostaje zgodny z wydaną wersją; zasoby trzeba dostarczyć oddzielnie.
-
-Do interfejsu przygotuj `background.bgra` (880 × 500, BGRA, wiersze od dołu) i `icon.png` (np. 48 × 48). Możesz wygenerować neutralne, niezależne od gry zasoby skryptem `python make_neutral_assets.py` (wymaga Python 3 i Pillow: `python -m pip install Pillow`). Jeśli masz prawo do użycia własnej grafiki `artwork.webp`, skrypt `make_background.py` pozwala przygotować oryginalny układ tła (wymaga Pillow i NumPy). Zasób ikony EXE `.syso` z wcześniejszego wydania jest opcjonalny i nie jest częścią repozytorium.
+Wymagany Go (moduł zgodny z Go 1.23; zalecana wspierana wersja). Nie potrzeba PAK, grafiki ani Pythona do kompilacji i testów.
 
 PowerShell:
 
 ```powershell
-go test -v ./...
+go test ./...
 $env:GOOS = 'windows'
 $env:GOARCH = 'amd64'
 $env:CGO_ENABLED = '0'
-go build -trimpath -ldflags '-s -w -H=windowsgui' -o SilverPalace_PL_Instalator_v0.6.exe .
+go build -trimpath -buildvcs=false -ldflags '-s -w -H=windowsgui -buildid=' -o SilverPalacePL.exe .
 ```
 
-Opcjonalny test aktualizacji wymaga wskazania zgodnie pozyskanego pakietu v0.4.1 w zmiennej `SPPL_OLD_PAK_TEST`. Testy wykonują operacje na katalogach tymczasowych, nie na zainstalowanej grze. Kompilacja z innymi zasobami lub inną wersją narzędzi nie daje identycznego pliku EXE co wcześniejsze wydanie.
+Standardowy EXE ma neutralną grafikę. Do instalacji wymaga oryginalnego pakietu Native v0.6 jako `payload.pak` obok EXE; jego oczekiwany SHA-256 jest zapisany w core.go.
+
+## Jednoplikowe wydanie
+
+Wariant z grafiką i pakietem w EXE: umieść legalnie pozyskane pliki `payload.pak`, `background.bgra` (880 × 500, BGRA od dołu) i `icon.png` w lokalnym katalogu `release-assets/`. Do polecenia build dodaj `-tags bundled`. Test wariantu: `go test -tags bundled ./...` (bez ustawionego GOOS innego niż system hosta).
+
+[Actions](../../actions) testuje publiczny wariant bez danych gry. [SHA256.txt](SHA256.txt) dotyczy lokalnej kompilacji v0.6 CLEAN z Go 1.23.2 i prywatnymi zasobami; nie jest dowodem bezpieczeństwa. Sam EXE nie jest publikowany przez CI. Poprzednie instrukcje i sumy są zachowane w [historii](../../tree/b5cf49a5a6caec37fe1d29efee6955c7ede217cf106f417caf30a38c8fd1e9dd).
 
 ## Licencja
 
-Licencja MIT (LICENSE) dotyczy wyłącznie własnego kodu instalatora. Nie obejmuje zasobów gry ani tłumaczeń. Projekt nie jest oficjalnym produktem wydawcy.
+MIT obejmuje kod instalatora, nie zasoby gry ani tłumaczenia. Przed dystrybucją i użyciem modyfikacji należy sprawdzić uprawnienia wydawcy. Projekt nie jest oficjalnie związany z producentem gry.
 
-## Suma kontrolna
-
-Plik SHA256.txt dokumentuje sumę kontrolną istniejącego instalatora v0.6. Sam plik EXE nie jest publikowany w tym repozytorium. Suma kontrolna nie jest podpisem cyfrowym ani dowodem bezpieczeństwa.
-
-## Weryfikacja odtwarzalnej kompilacji
-
-Nowa kompilacja **v0.6 REPRO** zachowuje ten sam pakiet językowy i interfejs. Dwie lokalne kompilacje oraz ponowna kompilacja z zasobów wyodrębnionych z EXE dały identyczny wynik.
-
-- [Instrukcja weryfikacji](VERIFY.md)
-- [SHA-256 nowego EXE](SHA256_REPRO.txt)
-- [Raport kompilacji](BUILD_REPORT_v0.6_REPRO.json)
-- [GitHub Actions — testy z neutralnymi danymi](https://github.com/xSpArtAx1999/SilverPalace-PL/actions)
-
-Stary SHA256.txt dotyczy poprzedniej binarki. Nowa binarka nie jest jeszcze załączona do Releases. CI nie publikuje zasobów gry i nie stanowi niezależnego audytu bezpieczeństwa.
+Uwagi i poprawki: Issues oraz Pull Requests są mile widziane.

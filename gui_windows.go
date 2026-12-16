@@ -3,18 +3,11 @@
 package main
 
 import (
-	_ "embed"
 	"runtime"
 	"strings"
 	"syscall"
 	"unsafe"
 )
-
-//go:embed background.bgra
-var backdrop []byte
-
-//go:embed icon.png
-var iconPNG []byte
 
 const width = 880
 const height = 500
@@ -25,7 +18,6 @@ var stateText = "Wskaż katalog Silver Palace."
 var stateColor = muted
 var working bool
 var allButtons []uintptr
-var controls = map[int]uintptr{}
 var fontSmall, fontNormal, fontLarge, fontTitle, fontSubtitle uintptr
 var brushEdit, winIcon uintptr
 var events = make(chan event, 4)
@@ -103,8 +95,13 @@ func paint(h uintptr) {
 	}
 	old, _, _ := gdi.NewProc("SelectObject").Call(mem, bm)
 	defer func() { gdi.NewProc("SelectObject").Call(mem, old); gdi.NewProc("DeleteObject").Call(bm) }()
-	bi := bitmapInfo{size: 40, width: width, height: height, planes: 1, bitCount: 32}
-	gdi.NewProc("StretchDIBits").Call(mem, 0, 0, width, height, 0, 0, width, height, uintptr(unsafe.Pointer(&backdrop[0])), uintptr(unsafe.Pointer(&bi)), 0, 0x00CC0020)
+	if len(backdrop) == width*height*4 {
+		bi := bitmapInfo{size: 40, width: width, height: height, planes: 1, bitCount: 32}
+		gdi.NewProc("StretchDIBits").Call(mem, 0, 0, width, height, 0, 0, width, height, uintptr(unsafe.Pointer(&backdrop[0])), uintptr(unsafe.Pointer(&bi)), 0, 0x00CC0020)
+	} else {
+		fill(mem, rect{0, 0, width, height}, rgb(15, 20, 39))
+		fill(mem, rect{22, 204, 858, 348}, rgb(27, 33, 56))
+	}
 	lineText(mem, 36, 24, 450, "FANOWSKA POLSKA LOKALIZACJA", fontSmall, violet)
 	text(mem, rect{34, 56, 680, 130}, "Silver Palace", fontTitle, white, 0x20)
 	lineText(mem, 38, 130, 560, "SPOLSZCZENIE PC", fontSubtitle, violet)
@@ -162,7 +159,6 @@ func ownerButton(d *drawItem) {
 }
 func btn(id int, label string, x, y, w, h int) uintptr {
 	p := control("BUTTON", label, x, y, w, h, uintptr(id), 0x1000b)
-	controls[id] = p
 	allButtons = append(allButtons, p)
 	return p
 }
@@ -335,7 +331,9 @@ func main() {
 	brushEdit, _, _ = gdi.NewProc("CreateSolidBrush").Call(rgb(18, 23, 42))
 	inst, _, _ := kernel.NewProc("GetModuleHandleW").Call(0)
 	cursor, _, _ := user32.NewProc("LoadCursorW").Call(0, 32512)
-	winIcon, _, _ = user32.NewProc("CreateIconFromResourceEx").Call(uintptr(unsafe.Pointer(&iconPNG[0])), uintptr(len(iconPNG)), 1, 0x30000, 32, 32, 0)
+	if len(iconPNG) > 0 {
+		winIcon, _, _ = user32.NewProc("CreateIconFromResourceEx").Call(uintptr(unsafe.Pointer(&iconPNG[0])), uintptr(len(iconPNG)), 1, 0x30000, 32, 32, 0)
+	}
 	if winIcon == 0 {
 		winIcon, _, _ = user32.NewProc("LoadIconW").Call(0, 32512)
 	}

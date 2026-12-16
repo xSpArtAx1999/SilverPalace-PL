@@ -1,1 +1,1 @@
-b18d331e55f5cb20d3cfcb6021da3eecf5758c0737ec82b6461c8b0f07d4061c  SilverPalace_PL_Instalator_v0.6.exe
+c2360eaf96c899c46754e4e398a8bf607f014ff5d47c488140b1215f3910cd4e  SilverPalace_PL_Instalator_v0.6_CLEAN.exe
