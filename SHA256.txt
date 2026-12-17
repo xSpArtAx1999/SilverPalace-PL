@@ -1,1 +1,7 @@
-c2360eaf96c899c46754e4e398a8bf607f014ff5d47c488140b1215f3910cd4e  SilverPalace_PL_Instalator_v0.6_CLEAN.exe
+# v0.8 TEST, SHA-256 (Go 1.23.2, linux/amd64 host -> windows/amd64)
+001d974adecf7a6832a3d0f52351524928ba0ccd35a6c4d040aab2dcaa01f647  payload.pak
+9e6448e88b4c9a9368468704003c675fd7b42aa1cad0fd8d3e89ca83bab0c721  release-assets/background.bgra
+803115ef2973e3198234e97e00815aa2826598c8b8c3f21ff5e9de1d57f1fd94  release-assets/icon.png
+44a0a17bb68f565de633d05bc31b3923d1fa1bbae57c1a7d639f1c11e404c003  SilverPalacePL-public.exe (local public build)
+b23fc0e2ee03a4e23409fa13dbbeb213ea6b9cac908c36fb0e50e0f891001d11  SilverPalacePL-bundled-rebuild.exe (local reproducible rebuild)
+7450a01ba61fa9f07cb71b011394a1df628c17f3654ef6cbefa9758760873cbe  SilverPalace_PL_Instalator_v0.8_TEST.exe (previously delivered, NOT reproduced byte-for-byte)

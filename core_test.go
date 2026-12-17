@@ -24,6 +24,30 @@ func fixture(t *testing.T) string {
 	}
 	write(t, filepath.Join(r, "Binaries/Win64/SilverPalaceClient-Win64-Shipping.exe"), []byte("fixture"))
 	write(t, filepath.Join(r, "Saved/Version/Version.txt"), []byte(supported+"\r\n"))
+	ref := os.Getenv("SPPL_REFERENCE_DIR")
+	if ref == "" {
+		original := expectedTextHashes
+		expectedTextHashes = make(map[string]string, len(original))
+		t.Cleanup(func() { expectedTextHashes = original })
+		for name := range original {
+			expectedTextHashes[name] = hashBytes([]byte("synthetic fixture: " + name))
+		}
+	}
+	for name := range expectedTextHashes {
+		p := filepath.Join(r, "Saved", "PersistentDownloadDir", "Paks", filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+			t.Fatal(err)
+		}
+		b := []byte("synthetic fixture: " + name)
+		if ref != "" {
+			var err error
+			b, err = os.ReadFile(filepath.Join(ref, filepath.Base(name)))
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		write(t, p, b)
+	}
 	return r
 }
 

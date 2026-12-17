@@ -1,35 +1,37 @@
-# Silver Palace PL
+# Silver Palace PL – Native v0.8 TEST
 
-Nieoficjalny instalator offline polskiej lokalizacji Native v0.6 dla Windows x64 (klient gry 1.0.1.8).
+Nieoficjalny instalator offline polskiej lokalizacji dla Windows x64, docelowy klient Global 1.0.1.11. **Działanie w grze niepotwierdzone. Nie jest to wydanie stabilne.** Instaluj wyłącznie za zgodą wydawcy. Modyfikacje mogą grozić blokadą konta.
 
-## Użycie
+## Zakres zmian
 
-Zamknij grę i launcher, uruchom instalator, wybierz katalog gry i zainstaluj spolszczenie. W grze wybierz English. Deinstalator usuwa wyłącznie rozpoznany pakiet PL.
+- 15 tabel językowych, 64 884 rekordy, 60 375 wartości różniących się od angielskich (nie jest to miara jakości tłumaczenia).
+- W pakiecie 32 zasoby: 15 tabel Client, 15 kopii Patch oraz manifest i konfiguracja.
+- Kontrola SHA-256 wszystkich 16 oryginalnych archiwów angielskich przed instalacją; odmowa zapisu przy nieznanym pliku lub wersji.
+- Instalator nie zastępuje oryginalnych archiwów gry; deinstalator usuwa tylko rozpoznany pakiet PL.
+- Zasoby referencyjne: [Yuu v1.3.1](https://github.com/xkihuh/Yuu-Viet-Hoa/releases/tag/v1.3.1). Autor również nie potwierdził testu wyświetlania w grze.
 
-## Kompilacja z publicznego kodu
+## Kompilacja i testy publiczne
 
-Wymagany Go (moduł zgodny z Go 1.23; zalecana wspierana wersja). Nie potrzeba PAK, grafiki ani Pythona do kompilacji i testów.
-
-PowerShell:
+Wymagany Go 1.23 lub nowszy; lokalne wyniki z Go 1.23.2. Testy domyślnie używają **wyłącznie syntetycznych danych**; nie wymagają Silver Palace.
 
 ```powershell
-go test ./...
+go test -count=1 -v ./...
 $env:GOOS = 'windows'
 $env:GOARCH = 'amd64'
 $env:CGO_ENABLED = '0'
 go build -trimpath -buildvcs=false -ldflags '-s -w -H=windowsgui -buildid=' -o SilverPalacePL.exe .
 ```
 
-Standardowy EXE ma neutralną grafikę. Do instalacji wymaga oryginalnego pakietu Native v0.6 jako `payload.pak` obok EXE; jego oczekiwany SHA-256 jest zapisany w core.go.
+Publiczny EXE ma neutralną grafikę. Do instalacji wymaga legalnie pozyskanego pliku `payload.pak` obok EXE, o dokładnym SHA-256 zapisanym w [core.go](core.go). Nie wbudowuje danych gry. Wersja publiczna i wariant z osadzonym pakietem to różne pliki.
 
-## Jednoplikowe wydanie
+## Testy z rzeczywistymi danymi (opcjonalne)
 
-Wariant z grafiką i pakietem w EXE: umieść legalnie pozyskane pliki `payload.pak`, `background.bgra` (880 × 500, BGRA od dołu) i `icon.png` w lokalnym katalogu `release-assets/`. Do polecenia build dodaj `-tags bundled`. Test wariantu: `go test -tags bundled ./...` (bez ustawionego GOOS innego niż system hosta).
+Ustaw `SPPL_REFERENCE_DIR` na katalog zawierający 16 oryginalnych archiwów językowych (same nazwy plików). Uruchom `go test -count=1 -v ./...` na swoim systemie. Testy używają kopii w katalogach tymczasowych, nie uruchamiają gry. Porównują rzeczywiste SHA-256 z [compatibility.go](compatibility.go).
 
-[Actions](../../actions) testuje publiczny wariant bez danych gry. [SHA256.txt](SHA256.txt) dotyczy lokalnej kompilacji v0.6 CLEAN z Go 1.23.2 i prywatnymi zasobami; nie jest dowodem bezpieczeństwa. Sam EXE nie jest publikowany przez CI. Poprzednie instrukcje i sumy są zachowane w [historii](../../tree/b5cf49a5a6caec37fe1d29efee6955c7ede217cf106f417caf30a38c8fd1e9dd).
+Wariant jednoplikowy: umieść legalnie pozyskane pliki `payload.pak`, `background.bgra` (880 × 500, BGRA od dołu) i `icon.png` w lokalnym katalogu `release-assets/`. Do build dodaj `-tags bundled`. Test: `go test -tags bundled -count=1 -v ./...` (bez zmienionego GOOS). Sumy lokalnych zasobów i obu kompilacji: [SHA256.txt](SHA256.txt).
 
-## Licencja
+## Transparentność
 
-MIT obejmuje kod instalatora, nie zasoby gry ani tłumaczenia. Przed dystrybucją i użyciem modyfikacji należy sprawdzić uprawnienia wydawcy. Projekt nie jest oficjalnie związany z producentem gry.
+[AUDYT_v0.8.md](AUDYT_v0.8.md) opisuje testy i ograniczenia. Poprzedni przesłany EXE ma inną sumę niż odtworzony wariant bundled: nie udało się potwierdzić jego zgodności bajt w bajt z tym źródłem. Dwie kolejne lokalne kompilacje źródła dały ten sam wynik. Publiczna kompilacja nie jest jeszcze przetestowana na żywym kliencie ani w GUI Windows. [GitHub Actions](../../actions) sprawdza kod i buduje wariant publiczny bez zasobów.
 
-Uwagi i poprawki: Issues oraz Pull Requests są mile widziane.
+MIT obejmuje kod instalatora, nie zasoby gry, grafikę ani tłumaczenia. Repozytorium nie zawiera PAK, EXE innych autorów, oryginalnych tekstów, kluczy, danych konta ani niepublikowanych zasobów gry. Odtworzenie całego pakietu językowego wymaga legalnie pozyskanych danych lokalnych; publiczny kod instalatora nie zastępuje tych danych. Uwagi, niezależne audyty i PR mile widziane.

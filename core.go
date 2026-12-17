@@ -10,10 +10,10 @@ import (
 )
 
 const pakName = "pakchunk99999-PlMod-WindowsClient_99_P.pak"
-const current = "eb64826f648138731e2513bc377ffe32981b4f8b7cf118ca23272abd77086329"
+const current = "001d974adecf7a6832a3d0f52351524928ba0ccd35a6c4d040aab2dcaa01f647"
 const old041 = "6ef64bae56940c3c862ead8d5844a09c9b07bb17fb771dd85ff301e11023fe24"
 const old051 = "1bf8aeeb08dce7ae959f5c394a21e37394b2d4212bb64d55d3b1cac50ece8290"
-const supported = "1.0.1.8"
+const supported = "1.0.1.11"
 
 // packageSpec keeps the expected hashes separate from the package bytes.
 // Tests can supply synthetic packages without changing production hashes.
@@ -24,7 +24,7 @@ type packageSpec struct {
 }
 
 func productionSpec() packageSpec {
-	return packageSpec{hash: current, previous: []string{old041, old051}}
+	return packageSpec{hash: current, previous: []string{"1bf8aeeb08dce7ae959f5c394a21e37394b2d4212bb64d55d3b1cac50ece8290", "3a88bcf07ef4b70e849394225acf925ffca4ca095cdb67c74f47822e0967326d", "6ef64bae56940c3c862ead8d5844a09c9b07bb17fb771dd85ff301e11023fe24", "bf78db7ef25444f410b84380434a24cd90809d9fafd66ece3a76126f43038bc3", "eb64826f648138731e2513bc377ffe32981b4f8b7cf118ca23272abd77086329", "f783c24e767ff5b23ba67ee6a320dfcc750c9785a79a80ccbf26006e0bdfad3b"}}
 }
 
 func (p packageSpec) known(h string) bool {
@@ -212,8 +212,8 @@ func installPackage(input string, busy func() error, spec packageSpec) (string, 
 	if e != nil {
 		return "", e
 	}
-	if v != supported {
-		return "", fmt.Errorf("Nieobsługiwana wersja gry: %s. Wymagana: %s.", v, supported)
+	if e = checkCompatibility(r, v); e != nil {
+		return "", e
 	}
 	if e = busy(); e != nil {
 		return "", e
@@ -225,7 +225,7 @@ func installPackage(input string, busy func() error, spec packageSpec) (string, 
 		return "", fmt.Errorf("Błędna suma kontrolna pakietu.")
 	}
 	if h == spec.hash {
-		return "Pakiet v0.6 jest już zainstalowany i zgodny z SHA-256.", nil
+		return "Pakiet v0.8 jest już zainstalowany i zgodny z SHA-256.", nil
 	}
 	if h != "" && !spec.known(h) {
 		return "", fmt.Errorf("Nieznany plik docelowy. Niczego nie nadpisano.")
@@ -267,7 +267,7 @@ func installPackage(input string, busy func() error, spec packageSpec) (string, 
 		}
 		return "", fmt.Errorf("Weryfikacja po instalacji nieudana. Nie uruchamiaj gry.")
 	}
-	return "Zainstalowano i zweryfikowano pakiet v0.6. Wybierz English w grze.", nil
+	return "Zainstalowano i zweryfikowano pakiet v0.8. Wybierz English w grze.", nil
 }
 func uninstall(input string, busy func() error) (string, error) {
 	return uninstallPackage(input, busy, productionSpec())

@@ -105,7 +105,7 @@ func paint(h uintptr) {
 	lineText(mem, 36, 24, 450, "FANOWSKA POLSKA LOKALIZACJA", fontSmall, violet)
 	text(mem, rect{34, 56, 680, 130}, "Silver Palace", fontTitle, white, 0x20)
 	lineText(mem, 38, 130, 560, "SPOLSZCZENIE PC", fontSubtitle, violet)
-	lineText(mem, 38, 164, 560, "Native v0.6  ·  klient 1.0.1.8", fontSmall, muted)
+	lineText(mem, 38, 164, 560, "Native v0.8  ·  TEST klienta 1.0.1.11", fontSmall, muted)
 	lineText(mem, 38, 216, 800, "Katalog gry", fontLarge, white)
 	wrapped(mem, 38, 299, 804, 50, stateText, fontNormal, stateColor)
 	lineText(mem, 38, 435, 804, "Po instalacji wybierz język English w ustawieniach gry.", fontSmall, white)
@@ -190,12 +190,16 @@ func check() {
 	if input() != r {
 		set(edit, r)
 	}
-	if v != supported {
-		stateText = "Nieobsługiwana wersja gry: " + v + ". Instalacja zablokowana."
+	if e = checkCompatibility(r, v); e != nil {
+		stateText = e.Error()
 		stateColor = violet
 	} else if h == current {
 		stateText = "Spolszczenie jest zainstalowane."
 		stateColor = green
+		if v == experimental {
+			stateText = "Pakiet zainstalowany. 1.0.1.11: działanie w grze do potwierdzenia."
+			stateColor = violet
+		}
 	} else if h != "" && !known(h) {
 		stateText = "Nieznany pakiet językowy. Nic nie zostanie nadpisane."
 		stateColor = violet
@@ -205,6 +209,10 @@ func check() {
 	} else {
 		stateText = "Gra wykryta. Gotowe do instalacji."
 		stateColor = green
+		if v == experimental {
+			stateText = "1.0.1.11: SHA-256 16 pakietów zgodne. Instalacja testowa."
+			stateColor = violet
+		}
 	}
 	repaint()
 }
@@ -217,8 +225,22 @@ func runOperation(id int) {
 		message(e.Error(), 0x30)
 		return
 	}
-	if id == 103 && message("Zainstalować polską lokalizację? Instaluj wyłącznie za zgodą wydawcy.", 0x34) != 6 {
-		return
+	if id == 103 {
+		root, v, _, err := inspect(path)
+		if err == nil {
+			err = checkCompatibility(root, v)
+		}
+		if err != nil {
+			message(err.Error(), 0x30)
+			return
+		}
+		prompt := "Zainstalować polską lokalizację? Instaluj wyłącznie za zgodą wydawcy."
+		if v == experimental {
+			prompt = "Wersja TESTOWA 1.0.1.11. Zgodność SHA-256 plików nie gwarantuje działania gry. W razie problemu zamknij grę i odinstaluj pakiet. Instaluj wyłącznie za zgodą wydawcy. Kontynuować?"
+		}
+		if message(prompt, 0x34) != 6 {
+			return
+		}
 	}
 	if id == 104 && message("Usunąć spolszczenie? Oryginalne zasoby pozostaną bez zmian.", 0x24) != 6 {
 		return
