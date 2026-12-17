@@ -10,11 +10,13 @@
 | Kompilacja Windows x64, wariant publiczny | PASS |
 | Kompilacja Windows x64, wariant bundled | PASS |
 | Dwukrotna kompilacja bundled, zgodność SHA-256 | PASS |
-| Odtworzenie wcześniej przekazanego EXE bajt w bajt | NIE |
+| Odtworzenie wcześniej przekazanego EXE bajt w bajt | PASS (SHA-256 i cmp) |
 | Uruchomienie GUI na Windows | NIE TESTOWANO |
 | Wyświetlanie lokalizacji w grze 1.0.1.11 | NIE TESTOWANO |
 
 Publiczne testy: zgodność hashy, brak zasobu, zmieniona zawartość o tym samym rozmiarze, instalacja/deinstalacja, błędna wersja, nieznany plik, aktywny proces (symulacja), konflikt pakietów, uszkodzony pakiet, odmowa danych testowych w produkcji, wykrycie katalogu, kopia zapasowa.
+
+Oryginalny EXE odtworzono za pomocą Go 1.23.2, GOOS=windows, GOARCH=amd64, CGO_ENABLED=0 oraz `go build -tags bundled -trimpath -buildvcs=false -ldflags '-H windowsgui -s -w'`. Początkowa różnica wynikała z innych flag linkera i identyfikatora kompilacji, a nie zmiany lokalizacji.
 
 ## Raport lokalnego pakietu (nie dowód działania gry)
 
