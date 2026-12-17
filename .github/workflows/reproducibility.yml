@@ -18,7 +18,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
+      # The repository uses SHA-256 object IDs. Initialize Git with the same format.
       - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
         with:
           fetch-depth: 0
           persist-credentials: false
